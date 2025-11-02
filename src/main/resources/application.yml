@@ -44,8 +44,8 @@ logging:
 
 oss:
   endpoint: oss-cn-beijing.aliyuncs.com
-  access-key-id: xxx
-  access-key-secret: xxx
+  access-key-id:
+  access-key-secret:
   bucket: zhiguangapp
   public-domain: ${OSS_PUBLIC_DOMAIN:}
   folder: avatars
