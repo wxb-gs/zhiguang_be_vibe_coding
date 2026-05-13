@@ -1,3 +1,5 @@
+-- Active: 1775924028487@@127.0.0.1@3306@zhiguang
+-- Active: 1775924028487@@127.0.0.1@3306@yu_picture
 -- MySQL 8.0 schema for ZhiGuang authentication service
 
 CREATE TABLE IF NOT EXISTS users (

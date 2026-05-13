@@ -1,0 +1,169 @@
+server:
+    port: 8080
+    servlet:
+        context-path: /api
+
+spring:
+    application:
+        name: zhiguang
+
+    profiles:
+        active: local
+    # 数据源配置
+    datasource:
+        url: jdbc:mysql://localhost:3306/zhiguang?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+        username: root
+        password: 123456
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        hikari:
+            minimum-idle: 5
+            maximum-pool-size: 20
+            idle-timeout: 30000
+            connection-timeout: 10000
+            max-lifetime: 1800000
+
+    # Redis 配置
+    data:
+        redis:
+            host: localhost
+            port: 6379
+            password: ""
+            database: 0
+            timeout: 3000ms
+            lettuce:
+                pool:
+                    max-active: 8
+                    max-wait: -1ms
+                    max-idle: 8
+                    min-idle: 0
+
+    # Elasticsearch 配置
+    elasticsearch:
+        uris: http://localhost:9200
+        # username: elastic
+        # password: elastic
+
+    # Spring AI 配置
+    ai:
+        # OpenAI 配置
+        # DeepSeek 配置
+        openai:
+            api-key: xxx
+            base-url: xxx
+
+        deepseek:
+            base-url: https://api.deepseek.com
+            chat:
+                options:
+                    model: deepseek-v4-flash
+        # 向量存储配置
+        vectorstore:
+            elasticsearch:
+                index-name: zhiguang-ai-index
+
+    # Kafka 配置
+    kafka:
+        bootstrap-servers: localhost:9092
+        consumer:
+            group-id: zhiguang-group
+            auto-offset-reset: earliest
+            enable-auto-commit: false
+            key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+            value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+        producer:
+            key-serializer: org.apache.kafka.common.serialization.StringSerializer
+            value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+    # 邮件配置
+    mail:
+        host: smtp.qq.com
+        port: 587
+        username: ${MAIL_USERNAME:}
+        password: ${MAIL_PASSWORD:}
+        properties:
+            mail:
+                smtp:
+                    auth: true
+                    starttls:
+                        enable: true
+
+    # Actuator 配置
+    actuator:
+        endpoints:
+            web:
+                exposure:
+                    include: health,info,metrics
+        endpoint:
+            health:
+                show-details: always
+
+# MyBatis 配置
+mybatis:
+    mapper-locations: classpath:mapper/*.xml
+    type-aliases-package: com.tongji.*.model
+    configuration:
+        map-underscore-to-camel-case: true
+        cache-enabled: false
+        log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 认证配置
+auth:
+    jwt:
+        issuer: zhiguang
+        access-token-ttl: 15m
+        refresh-token-ttl: 7d
+        key-id: zhiguang-key
+        private-key: classpath:keys/private.pem
+        public-key: classpath:keys/public.pem
+    verification:
+        code-length: 6
+        ttl: 5m
+        max-attempts: 5
+        send-interval: 60s
+        daily-limit: 10
+    password:
+        bcrypt-strength: 12
+        min-length: 8
+
+# 缓存配置
+cache:
+    l2:
+        public-cfg:
+            ttl-seconds: 15
+            max-size: 1000
+        mine-cfg:
+            ttl-seconds: 10
+            max-size: 1000
+        detail-cfg:
+            ttl-seconds: 30
+            max-size: 5000
+    hotkey:
+        window-seconds: 60
+        segment-seconds: 10
+        level-low: 50
+        level-medium: 200
+        level-high: 500
+        extend-low-seconds: 20
+        extend-medium-seconds: 60
+        extend-high-seconds: 120
+
+# Canal 配置
+canal:
+    enabled: false
+    host: localhost
+    port: 11111
+    destination: example
+    username: ""
+    password: ""
+    filter: .*\\..*
+    batchSize: 1000
+    intervalMs: 100
+
+# 日志配置
+logging:
+    level:
+        root: INFO
+        com.tongji: DEBUG
+        "org.springframework.security": DEBUG
+    pattern:
+        console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
