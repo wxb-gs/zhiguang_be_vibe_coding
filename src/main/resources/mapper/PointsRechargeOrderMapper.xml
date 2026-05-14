@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tongji.points.mapper.PointsRechargeOrderMapper">
+
+    <resultMap id="PointsRechargeOrderResultMap" type="com.tongji.points.model.PointsRechargeOrder">
+        <id column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="user_id" property="userId"/>
+        <result column="plan_id" property="planId"/>
+        <result column="amount_yuan" property="amountYuan"/>
+        <result column="total_points" property="totalPoints"/>
+        <result column="status" property="status"/>
+        <result column="msg_status" property="msgStatus"/>
+        <result column="pay_time" property="payTime"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.tongji.points.model.PointsRechargeOrder"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO points_recharge_order (
+            order_no, user_id, plan_id, amount_yuan, total_points, status, msg_status
+        ) VALUES (
+            #{orderNo}, #{userId}, #{planId}, #{amountYuan}, #{totalPoints}, #{status}, #{msgStatus}
+        )
+    </insert>
+
+    <select id="findByOrderNo" parameterType="string" resultMap="PointsRechargeOrderResultMap">
+        SELECT * FROM points_recharge_order WHERE order_no = #{orderNo}
+    </select>
+
+    <select id="findById" parameterType="long" resultMap="PointsRechargeOrderResultMap">
+        SELECT * FROM points_recharge_order WHERE id = #{id}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE points_recharge_order
+        SET status = #{status},
+            msg_status = #{msgStatus},
+            pay_time = IF(#{payTime} IS NOT NULL AND #{payTime} != '', #{payTime}, pay_time),
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatusAndMsg">
+        UPDATE points_recharge_order
+        SET status = #{status},
+            msg_status = #{msgStatus},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatusPaid">
+        UPDATE points_recharge_order
+        SET status = 'PAID',
+            pay_time = NOW(),
+            updated_at = NOW()
+        WHERE order_no = #{orderNo}
+          AND status = 'PAYING'
+    </update>
+
+    <select id="findByUserId" resultMap="PointsRechargeOrderResultMap">
+        SELECT * FROM points_recharge_order
+        WHERE user_id = #{userId}
+        ORDER BY created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+</mapper>

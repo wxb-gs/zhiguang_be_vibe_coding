@@ -69,6 +69,11 @@ public class SecurityConfig {
                                 "/api/v1/auth/logout",
                                 "/api/v1/auth/password/reset")
                         .permitAll()
+                        // 支付相关接口（模拟外部支付网关回调 + callback）
+                        .requestMatchers(
+                                "/api/v1/payment/mock",
+                                "/api/v1/points/recharge/callback")
+                        .permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()));
         return http.build();

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tongji.points.mapper.PointsRechargePlanMapper">
+
+    <resultMap id="PointsRechargePlanResultMap" type="com.tongji.points.model.PointsRechargePlan">
+        <id column="id" property="id"/>
+        <result column="plan_name" property="planName"/>
+        <result column="amount_yuan" property="amountYuan"/>
+        <result column="base_points" property="basePoints"/>
+        <result column="bonus_points" property="bonusPoints"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="is_active" property="isActive"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="findAllActive" resultMap="PointsRechargePlanResultMap">
+        SELECT * FROM points_recharge_plan
+        WHERE is_active = 1
+        ORDER BY sort_order ASC
+    </select>
+
+    <select id="findById" parameterType="long" resultMap="PointsRechargePlanResultMap">
+        SELECT * FROM points_recharge_plan WHERE id = #{id}
+    </select>
+
+</mapper>

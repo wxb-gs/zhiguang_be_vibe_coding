@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tongji.points.mapper.PointsAccountMapper">
+
+    <resultMap id="PointsAccountResultMap" type="com.tongji.points.model.PointsAccount">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="balance" property="balance"/>
+        <result column="total_recharged" property="totalRecharged"/>
+        <result column="total_spent" property="totalSpent"/>
+        <result column="version" property="version"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="findByUserId" parameterType="long" resultMap="PointsAccountResultMap">
+        SELECT *
+        FROM points_account
+        WHERE user_id = #{userId}
+    </select>
+
+    <insert id="insert" parameterType="com.tongji.points.model.PointsAccount"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO points_account (user_id, balance, total_recharged, total_spent, version)
+        VALUES (#{userId}, #{balance}, #{totalRecharged}, #{totalSpent}, 0)
+    </insert>
+
+    <update id="deductPoints">
+        UPDATE points_account
+        SET balance = balance - #{amount},
+            total_spent = total_spent + #{amount},
+            version = version + 1,
+            updated_at = NOW()
+        WHERE user_id = #{userId}
+          AND balance >= #{amount}
+          AND version = #{currentVersion}
+    </update>
+
+    <update id="addPoints">
+        UPDATE points_account
+        SET balance = balance + #{amount},
+            total_recharged = total_recharged + #{amount},
+            version = version + 1,
+            updated_at = NOW()
+        WHERE user_id = #{userId}
+          AND version = #{currentVersion}
+    </update>
+
+</mapper>

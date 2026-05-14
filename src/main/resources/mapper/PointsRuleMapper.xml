@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tongji.points.mapper.PointsRuleMapper">
+
+    <resultMap id="PointsRuleResultMap" type="com.tongji.points.model.PointsRule">
+        <id column="id" property="id"/>
+        <result column="rule_code" property="ruleCode"/>
+        <result column="rule_name" property="ruleName"/>
+        <result column="points_cost" property="pointsCost"/>
+        <result column="daily_limit" property="dailyLimit"/>
+        <result column="is_active" property="isActive"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="findByRuleCode" parameterType="string" resultMap="PointsRuleResultMap">
+        SELECT * FROM points_rule WHERE rule_code = #{ruleCode}
+    </select>
+
+</mapper>
