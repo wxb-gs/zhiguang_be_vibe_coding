@@ -2,7 +2,7 @@
 
 后端 & 前端开发，前端采用 AI 辅助开发，后端积分商场模块由 Vibe Coding 实现。
 
-- **后端地址**：https://github.com/G-Pegasus/zhiguang_be
+- **后端地址**：
 - **前端地址**：https://github.com/G-Pegasus/zhiguang_fe
 - **项目概述**：知识社区 APP，支持发布知识、点赞/收藏、关注取关、首页 Feed 展示、对象存储直传、AI 生成摘要、RAG 智能问答、积分计费与充值等。项目各模块进行了充分详细的设计以满足高并发和高可用需求。
 - **技术栈**：Java 21 + Spring Boot 3.2.4 + Spring Security + Spring AI + MyBatis + MySQL + Redis/Redisson + Kafka + RocketMQ + Caffeine + Canal + Elasticsearch + 阿里云 OSS
