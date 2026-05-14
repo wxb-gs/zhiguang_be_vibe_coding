@@ -3,6 +3,7 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 .kotlin
+application-local.yml
 
 ### IntelliJ IDEA ###
 .idea/modules.xml
