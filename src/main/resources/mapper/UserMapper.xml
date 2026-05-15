@@ -131,4 +131,12 @@
         </foreach>
     </select>
 
+    <select id="getCommentTier" resultType="string">
+        SELECT comment_tier FROM users WHERE id = #{userId}
+    </select>
+
+    <update id="updateCommentTier">
+        UPDATE users SET comment_tier = #{tier} WHERE id = #{userId}
+    </update>
+
 </mapper>

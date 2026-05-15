@@ -27,4 +27,8 @@ public interface UserMapper {
     boolean existsByZgIdExceptId(@Param("zgId") String zgId, @Param("excludeId") Long excludeId);
 
     List<User> listByIds(@Param("ids") List<Long> ids);
+
+    String getCommentTier(@Param("userId") Long userId);
+
+    int updateCommentTier(@Param("userId") Long userId, @Param("tier") String tier);
 }
