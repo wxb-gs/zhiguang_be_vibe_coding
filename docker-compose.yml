@@ -1,0 +1,77 @@
+version: "3.8"
+
+services:
+  # ==================== Redis ====================
+  redis:
+    image: redis:7-alpine
+    container_name: rmq-redis
+    ports:
+      - "6379:6379"
+
+  # ==================== RocketMQ ====================
+  namesrv:
+    image: apache/rocketmq:4.9.4
+    container_name: rmq-namesrv
+    ports:
+      - "9876:9876"
+    command: sh mqnamesrv
+
+  broker:
+    image: apache/rocketmq:4.9.4
+    container_name: rmq-broker
+    ports:
+      - "10911:10911"
+      - "10909:10909"
+    environment:
+      NAMESRV_ADDR: namesrv:9876
+    command: sh mqbroker -n namesrv:9876 -c /home/rocketmq/rocketmq-4.9.4/conf/broker.conf autoCreateTopicEnable=true brokerIP1=127.0.0.1
+    depends_on:
+      - namesrv
+
+  # ==================== Elasticsearch ====================
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.4.0
+    container_name: rmq-es
+    ports:
+      - "9200:9200"
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: false
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+
+  # ==================== Kafka (KRaft, 无 ZK) ====================
+  kafka:
+    image: apache/kafka:4.2.0
+    container_name: rmq-kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://127.0.0.1:9092
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+
+  # ==================== Canal Server 1.1.8 ====================
+  # 前置条件：MySQL 需开启 binlog (ROW 格式)，并创建 canal 用户:
+  #   CREATE USER 'canal'@'%' IDENTIFIED BY 'canal';
+  #   GRANT SELECT, REPLICATION SLAVE, REPLICATION CLIENT ON *.* TO 'canal'@'%';
+  canal-server:
+    image: canal/canal-server:v1.1.8
+    container_name: canal-server
+    ports:
+      - "11111:11111"
+      - "11112:11112"
+    environment:
+      canal.instance.master.address: ${MYSQL_HOST:-host.docker.internal}:${MYSQL_PORT:-3306}
+      canal.instance.dbUsername: ${MYSQL_USER:-canal}
+      canal.instance.dbPassword: ${MYSQL_PASSWORD:-canal}
+      canal.instance.filter.regex: ${CANAL_FILTER:-.*\\..*}
+      canal.instance.tsdb.enable: "false"
+      canal.instance.gtidon: "false"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
