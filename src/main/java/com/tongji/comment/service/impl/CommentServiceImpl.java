@@ -244,23 +244,133 @@ public class CommentServiceImpl implements CommentService {
         return System.currentTimeMillis();
     }
 
-    // ---- stubs (Task 7 will implement) ----
+    // ---- like / unlike ----
 
-    @Override @Transactional
-    public void like(long userId, long commentId) { throw new UnsupportedOperationException(); }
+    @Override
+    @Transactional
+    public void like(long userId, long commentId) {
+        Comment c = mapper.findById(commentId);
+        if (c == null) {
+            throw new BusinessException(ErrorCode.COMMENT_NOT_FOUND);
+        }
 
-    @Override @Transactional
-    public void unlike(long userId, long commentId) { throw new UnsupportedOperationException(); }
+        int exists = mapper.existsLike(commentId, userId);
+        if (exists > 0) {
+            throw new BusinessException(ErrorCode.COMMENT_ALREADY_LIKED);
+        }
 
-    @Override @Transactional
-    public void pin(long userId, long commentId, boolean isPinned) { throw new UnsupportedOperationException(); }
+        long id = ThreadLocalRandom.current().nextLong(Long.MAX_VALUE);
+        mapper.insertLike(id, commentId, userId);
 
-    @Override @Transactional
-    public void report(long reporterId, long commentId, String reason) { throw new UnsupportedOperationException(); }
+        // Redis 计数 +1
+        redis.opsForValue().increment("cmt:like:cnt:" + commentId);
 
-    @Override @Transactional
-    public void approve(long commentId) { throw new UnsupportedOperationException(); }
+        // Redis 用户点赞状态追加
+        String likedKey = "cmt:liked:" + c.getKnowpostId() + ":" + userId;
+        redis.opsForSet().add(likedKey, String.valueOf(commentId));
 
-    @Override @Transactional
-    public void reject(long commentId) { throw new UnsupportedOperationException(); }
+        // 更新热度 ZSet score
+        String cntStr = redis.opsForValue().get("cmt:like:cnt:" + commentId);
+        double hotScore = cntStr != null ? Double.parseDouble(cntStr) : c.getLikeCount().doubleValue();
+        redis.opsForZSet().add("cmt:hot:" + c.getKnowpostId(), String.valueOf(commentId), hotScore);
+    }
+
+    @Override
+    @Transactional
+    public void unlike(long userId, long commentId) {
+        Comment c = mapper.findById(commentId);
+        if (c == null) {
+            throw new BusinessException(ErrorCode.COMMENT_NOT_FOUND);
+        }
+
+        int exists = mapper.existsLike(commentId, userId);
+        if (exists == 0) {
+            throw new BusinessException(ErrorCode.COMMENT_NOT_LIKED);
+        }
+
+        mapper.deleteLike(commentId, userId);
+
+        // Redis 计数 -1
+        redis.opsForValue().decrement("cmt:like:cnt:" + commentId);
+
+        // Redis 用户点赞状态移除
+        String likedKey = "cmt:liked:" + c.getKnowpostId() + ":" + userId;
+        redis.opsForSet().remove(likedKey, String.valueOf(commentId));
+
+        // 热度降分
+        String cntStr = redis.opsForValue().get("cmt:like:cnt:" + commentId);
+        double hotScore = cntStr != null ? Math.max(0, Double.parseDouble(cntStr)) : 0.0;
+        redis.opsForZSet().add("cmt:hot:" + c.getKnowpostId(), String.valueOf(commentId), hotScore);
+    }
+
+    // ---- pin ----
+
+    @Override
+    @Transactional
+    public void pin(long userId, long commentId, boolean isPinned) {
+        Comment c = mapper.findById(commentId);
+        if (c == null) {
+            throw new BusinessException(ErrorCode.COMMENT_NOT_FOUND);
+        }
+
+        Long postAuthorId = mapper.getKnowpostAuthorId(c.getKnowpostId());
+        if (postAuthorId == null || !postAuthorId.equals(userId)) {
+            throw new BusinessException(ErrorCode.COMMENT_ACCESS_DENIED);
+        }
+
+        mapper.pin(commentId, isPinned);
+    }
+
+    // ---- report ----
+
+    @Override
+    @Transactional
+    public void report(long reporterId, long commentId, String reason) {
+        Comment c = mapper.findById(commentId);
+        if (c == null) {
+            throw new BusinessException(ErrorCode.COMMENT_NOT_FOUND);
+        }
+
+        int exists = mapper.existsReport(commentId, reporterId);
+        if (exists > 0) {
+            throw new BusinessException(ErrorCode.COMMENT_ALREADY_REPORTED);
+        }
+
+        long id = ThreadLocalRandom.current().nextLong(Long.MAX_VALUE);
+        mapper.insertReport(id, commentId, reporterId, reason);
+    }
+
+    // ---- approve / reject ----
+
+    @Override
+    @Transactional
+    public void approve(long commentId) {
+        Comment c = mapper.findById(commentId);
+        if (c == null) {
+            throw new BusinessException(ErrorCode.COMMENT_NOT_FOUND);
+        }
+
+        boolean wasNotApproved = !"APPROVED".equals(c.getStatus());
+        mapper.updateStatus(commentId, "APPROVED");
+
+        if (wasNotApproved) {
+            publishCommentDelta(c.getKnowpostId(), c.getUserId(), 1);
+            moderationService.onApproved(c.getUserId());
+        }
+    }
+
+    @Override
+    @Transactional
+    public void reject(long commentId) {
+        Comment c = mapper.findById(commentId);
+        if (c == null) {
+            throw new BusinessException(ErrorCode.COMMENT_NOT_FOUND);
+        }
+
+        mapper.updateStatus(commentId, "REJECTED");
+        moderationService.onRejected(c.getUserId());
+
+        redis.opsForZSet().remove("cmt:time:" + c.getKnowpostId(), String.valueOf(commentId));
+        redis.opsForZSet().remove("cmt:hot:" + c.getKnowpostId(), String.valueOf(commentId));
+    }
 }
