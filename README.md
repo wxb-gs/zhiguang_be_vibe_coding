@@ -81,14 +81,3 @@ RAG 知识问答系统，实现用户调用接口 → 索引检查 → 向量检
   <img src="https://free.picui.cn/free/2026/03/29/69c8db2bd181e.png" width="800" />
   <img src="https://free.picui.cn/free/2026/03/29/69c8db2c30a4b.png" width="800" />
 </div>
-
-## 项目文档
-
-<div style="display: flex; gap: 10px;">
-  <img src="http://zhiguangapp.oss-cn-beijing.aliyuncs.com/posts/262804640385601536/images/20251226/11a8438f.png" width="250" />
-  <img src="http://zhiguangapp.oss-cn-beijing.aliyuncs.com/posts/262804640385601536/images/20251226/4035ca79.png" width="250" />
-  <img src="http://zhiguangapp.oss-cn-beijing.aliyuncs.com/posts/262804640385601536/images/20251226/40b80f25.png" width="250" />
-</div>
-
-![文档1](http://zhiguangapp.oss-cn-beijing.aliyuncs.com/posts/262804640385601536/images/20251226/43eb8fe1.png)
-![文档2](http://zhiguangapp.oss-cn-beijing.aliyuncs.com/posts/262804640385601536/images/20251226/42b24575.png)
