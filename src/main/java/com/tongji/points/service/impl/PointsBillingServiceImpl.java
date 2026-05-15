@@ -47,7 +47,7 @@ public class PointsBillingServiceImpl implements PointsBillingService {
                 throw new BusinessException(ErrorCode.INTERNAL_ERROR, "系统繁忙，请稍后重试");
             }
 
-            if (rule.getDailyLimit() > 0) {
+            if (rule.getDailyLimit() != null && rule.getDailyLimit() > 0) {
                 String todayStart = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toString();
                 int todayCount = transactionMapper.countTodayByUserAndBizType(userId, ruleCode, todayStart);
                 if (todayCount >= rule.getDailyLimit()) {

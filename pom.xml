@@ -207,6 +207,14 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- MyBatis 测试支持：@MybatisTest 切片测试 -->
+        <dependency>
+            <groupId>org.mybatis.spring.boot</groupId>
+            <artifactId>mybatis-spring-boot-starter-test</artifactId>
+            <version>3.0.3</version>
+            <scope>test</scope>
+        </dependency>
+
         <!-- Mockito JUnit Jupiter：Mockito 与 JUnit5 集成 -->
         <dependency>
             <groupId>org.mockito</groupId>

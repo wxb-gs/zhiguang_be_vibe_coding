@@ -1,0 +1,20 @@
+# 集成测试配置 — 连真实基础设施（Docker + 宿主机 MySQL）
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/zhiguang?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+rocketmq:
+  name-server: 127.0.0.1:9876
+  producer:
+    group: points-producer-group
+
+# 测试期间关闭非必要组件
+canal:
+  enabled: false
